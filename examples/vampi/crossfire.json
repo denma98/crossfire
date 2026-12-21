@@ -1,0 +1,9 @@
+{
+  "allow": ["127.0.0.1:5000"],
+  "baseURL": "http://127.0.0.1:5000",
+  "identities": [
+    {"name": "alice", "role": "user", "har": ["alice.har"], "markers": ["cf_alice", "cf_alice@example.com", "cf-secret-of-alice"]},
+    {"name": "bob",   "role": "user", "har": ["bob.har"],   "markers": ["cf_bob", "cf_bob@example.com", "cf-secret-of-bob"]}
+  ],
+  "public": ["^/books/v1$"]
+}

@@ -1,0 +1,29 @@
+# Runs crossfire against a staging copy of your API on every pull request
+# and fails the build on access-control findings that aren't in the
+# committed baseline. Record HARs per test user (`crossfire record`) and
+# commit them with crossfire.json; keep credentials in secrets.
+name: crossfire
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  access-control:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - run: go install github.com/denma98/crossfire/cmd/crossfire@latest
+      # Start the app under test (here: docker compose), never production.
+      - run: docker compose up -d --wait
+      - name: Broken access control check
+        env:
+          ALICE_TOKEN: ${{ secrets.STAGING_ALICE_TOKEN }}
+          BOB_TOKEN: ${{ secrets.STAGING_BOB_TOKEN }}
+        run: |
+          crossfire scan --config security/crossfire.json \
+            --baseline security/crossfire-baseline.json --fail-on medium \
+            -o crossfire-report.txt || status=$?
+          cat crossfire-report.txt >> "$GITHUB_STEP_SUMMARY"
+          exit ${status:-0}

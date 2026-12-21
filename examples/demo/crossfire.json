@@ -1,0 +1,9 @@
+{
+  "allow": ["127.0.0.1:8088"],
+  "identities": [
+    {"name": "alice", "role": "user",  "har": ["alice.har"], "markers": ["alice@example.com"]},
+    {"name": "bob",   "role": "user",  "har": ["bob.har"],   "markers": ["bob@example.com"]},
+    {"name": "admin", "role": "admin", "har": ["admin.har"], "markers": ["admin@example.com"]}
+  ],
+  "public": ["^/api/products$"]
+}
