@@ -17,6 +17,11 @@ file makes CI fail only on new issues.
 > to hosts on your allow list, and replays only `GET`, `HEAD` and `OPTIONS`
 > unless you pass `--unsafe`.
 
+> **Work in progress: don't rely on a clean result alone.** If every request is
+> skipped (for example because the sessions expired), crossfire tests nothing
+> but still prints "✓ No broken access control found" and exits 0. Compare the
+> skipped count with the recorded count. See [Known issues](#known-issues).
+
 ## How it works
 
 1. **Record.** Export a HAR from the browser's dev tools for each test user,
@@ -175,6 +180,20 @@ are not committed.
 go test ./...                  # unit tests + end-to-end against the demo API
 go build -o bin/ ./cmd/...
 ```
+
+## Known issues
+
+- **A scan that tested nothing looks clean.** When every recorded request is
+  skipped, the report shows a ✓ and the exit code is 0, so a CI gate passes.
+- **Blank token variables are accepted.** If `${env:VAR}` is set but empty, the
+  scan runs without that credential. Unset variables are rejected.
+- **Encoded slashes are lost when `baseURL` has a path.** With
+  `https://host/v2`, an ID such as `a%2Fb` is sent as `a/b`.
+- **Allow-list matching is case-sensitive.** A recorded host with capital
+  letters doesn't match its lower-case entry, so its requests are not sent.
+- **Baseline entries with an empty description are ignored**, so those findings
+  are reported as new.
+- **`--json` writes `"findings": null`** instead of `[]` when there are none.
 
 ## Limitations
 
