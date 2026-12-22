@@ -207,3 +207,7 @@ go build -o bin/ ./cmd/...
   changed is reported as *low, unconfirmed*. Check the victim's object by hand.
 - With `--unsafe` every state-changing request is sent once per identity.
   Use a disposable environment.
+
+## License
+
+[MIT](LICENSE)
